@@ -1,4 +1,5 @@
 "use client";
+import { PublicDecks } from "./public-decks";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -353,6 +354,9 @@ export function AuthProfile() {
             )}
           </div>
         </section>
+      )}
+      {userId && role === "admin" && (
+        <PublicDecks key={userId} owner={userId} />
       )}
       {message && (
         <p role="status" className="mt-5 text-sm text-muted-foreground">
