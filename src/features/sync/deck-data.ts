@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Deck } from "../flashcards/parser";
 
 const nonempty = z.string().refine((value) => !!value.trim());
-const payloadSchema = z
+export const payloadSchema = z
   .object({
     title: nonempty,
     createdAt: z.iso.datetime(),

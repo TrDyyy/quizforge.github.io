@@ -34,6 +34,16 @@ export async function changeDeck(deck: Deck, change: Change) {
   const { data, error } = await supabase.auth.getSession();
   if (error || (data.session?.user.id ?? "guest") !== deck.ownerKey)
     throw Error("Phiên đã thay đổi");
+  if (deck.publication) {
+    if (change.type !== "star" || !deck.cards.some((c) => c.id === change.id))
+      throw Error("Bộ thẻ công khai chỉ cho phép đánh dấu.");
+    await db.transaction("rw", db.settings, async () => {
+      const stars = new Set((await withPersonalStars(deck)).stars);
+      if (!stars.delete(change.id)) stars.add(change.id);
+      await db.settings.put({ key: starKey(deck), value: [...stars] });
+    });
+    return;
+  }
   await db.transaction("rw", db.flashcardDecks, async () => {
     const current = await getDeck(deck.ownerKey, deck.id);
     if (
@@ -85,4 +95,16 @@ export async function changeDeck(deck: Deck, change: Change) {
       revision: (current.revision ?? 0) + Number(changed),
     });
   });
+}
+
+function starKey(deck: Deck) {
+  return "public-stars:" + deck.ownerKey + ":" + deck.id;
+}
+export async function withPersonalStars(deck: Deck): Promise<Deck> {
+  const stored = (await db.settings.get(starKey(deck)))?.value;
+  const ids = new Set(Array.isArray(stored) ? stored : []);
+  return {
+    ...deck,
+    stars: deck.cards.filter((c) => ids.has(c.id)).map((c) => c.id),
+  };
 }

@@ -83,12 +83,18 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2>6. Bộ đề công khai</h2>
+            <h2>6. Bộ đề và bộ thẻ công khai</h2>
             <p>
               Quản trị viên có thể đăng bộ đề vào thư viện chung. Tên bộ đề, mô
               tả và nội dung câu hỏi được đánh dấu công khai sẽ hiển thị cho mọi
               người, kể cả người chưa đăng nhập. Không đưa thông tin cá nhân, bí
               mật hoặc tài liệu không có quyền chia sẻ vào bộ đề công khai.
+            </p>
+            <p className="mt-3">
+              Khi quản trị viên đăng bộ thẻ, mọi người xem được tên, chương, câu
+              hỏi, đáp án, ví dụ và mẹo. Dấu sao trên bộ công khai chỉ lưu trên
+              trình duyệt theo từng tài khoản hoặc khách. Xóa bộ riêng không gỡ
+              bản công khai. Người đăng có thể gỡ bản công khai trong Hồ sơ.
             </p>
           </section>
 
