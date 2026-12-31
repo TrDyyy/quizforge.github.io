@@ -136,7 +136,7 @@ export function AuthProfile() {
     try {
       const result = await syncToSupabase();
       setMessage(
-        `Đã đồng bộ ${result.questionSets} bộ đề, ${result.sessions} phiên học và ${result.progress} tiến độ.`,
+        `Đã đồng bộ ${result.questionSets} bộ đề, ${result.sessions} phiên học và ${result.progress} tiến độ. ${result.flashcards}`,
       );
     } catch (error) {
       setMessage(
@@ -152,7 +152,7 @@ export function AuthProfile() {
     try {
       const result = await pullFromSupabase();
       setMessage(
-        `Đã tải ${result.questionSets} bộ đề, ${result.sessions} phiên học và ${result.progress} tiến độ từ cloud.`,
+        `Đã tải ${result.questionSets} bộ đề, ${result.sessions} phiên học và ${result.progress} tiến độ từ cloud. ${result.flashcards}`,
       );
       await loadAccount();
     } catch (error) {
@@ -222,7 +222,8 @@ export function AuthProfile() {
           <p className="mt-1 font-semibold">{userEmail}</p>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">
             Dữ liệu local vẫn hoạt động offline. Khi có mạng, bạn có thể tải
-            hoặc đồng bộ với tài khoản này.
+            hoặc đồng bộ với tài khoản này, bao gồm bộ thẻ và dấu sao. Bài tự
+            viết chỉ nằm trong tab.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button disabled={busy} onClick={() => void sync()}>
