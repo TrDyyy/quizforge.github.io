@@ -6,12 +6,13 @@ export async function listDecks(owner: string) {
   return db.flashcardDecks
     .where("ownerKey")
     .equals(owner)
+    .filter((deck) => !deck.deleted)
     .reverse()
     .sortBy("createdAt");
 }
 export async function getDeck(owner: string, id: string) {
   const deck = await db.flashcardDecks.get(id);
-  return deck?.ownerKey === owner ? deck : undefined;
+  return deck?.ownerKey === owner && !deck.deleted ? deck : undefined;
 }
 export async function saveDeck(deck: Deck) {
   const { data, error } = await supabase.auth.getSession();
@@ -41,14 +42,29 @@ export async function changeDeck(deck: Deck, change: Change) {
       current.title !== deck.title
     )
       throw Error("Bộ thẻ đã thay đổi");
-    if (change.type === "delete") return db.flashcardDecks.delete(deck.id);
+    const changeId = crypto.randomUUID();
+    if (change.type === "delete") {
+      if (deck.ownerKey === "guest") return db.flashcardDecks.delete(deck.id);
+      await db.flashcardDecks.put({
+        id: deck.id,
+        ownerKey: deck.ownerKey,
+        createdAt: deck.createdAt,
+        cloudBase: current.cloudBase,
+        changeId,
+        deleted: true,
+        title: "",
+        cards: [],
+        chapters: [],
+      });
+      return;
+    }
     const stars = new Set(current.stars);
     if (change.type === "star") {
       if (!current.cards.some((c) => c.id === change.id))
         throw Error("Không tìm thấy thẻ");
       if (stars.has(change.id)) stars.delete(change.id);
       else stars.add(change.id);
-      await db.flashcardDecks.update(deck.id, { stars: [...stars] });
+      await db.flashcardDecks.update(deck.id, { changeId, stars: [...stars] });
       return;
     }
     const { cards, chapters, title } = change;
@@ -61,6 +77,7 @@ export async function changeDeck(deck: Deck, change: Change) {
     const changed = cards !== deck.cards || chapters !== deck.chapters;
     await db.flashcardDecks.put({
       ...current,
+      changeId,
       title: title.trim(),
       cards,
       chapters,

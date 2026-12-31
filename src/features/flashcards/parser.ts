@@ -9,6 +9,9 @@ export type Card = {
 };
 export type Chapter = { id: string; title: string };
 export type Deck = {
+  cloudBase?: string;
+  changeId?: string;
+  deleted?: boolean;
   revision?: number;
   stars?: string[];
   id: string;
