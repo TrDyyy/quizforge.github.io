@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           Chính sách quyền riêng tư
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Cập nhật lần cuối: 07/10/2026
+          Cập nhật lần cuối: 31/12/2026
         </p>
 
         <div className="mt-9 space-y-8 text-[0.98rem] leading-7 text-muted-foreground [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_strong]:text-foreground">
@@ -72,6 +72,13 @@ export default function PrivacyPage() {
               riêng, phiên học, tiến độ, ghi chú và dấu trang được lưu trong
               Supabase và gắn với tài khoản của bạn. Chính sách phân quyền của
               cơ sở dữ liệu giới hạn dữ liệu riêng cho đúng chủ tài khoản.
+            </p>
+            <p className="mt-3">
+              Khi đồng bộ thẻ ghi nhớ, ứng dụng gửi tên bộ, chương, nội dung thẻ
+              và dấu sao. Thẻ của khách, nháp, câu tự viết và đánh giá trong
+              phiên chỉ lưu trên thiết bị. Khi đồng bộ thao tác xóa bộ thẻ, máy
+              chủ giữ mã định danh và phiên bản để thiết bị khác nhận biết bộ đã
+              xóa.
             </p>
           </section>
 

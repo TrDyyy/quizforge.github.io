@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
+  Layers,
   Check,
   Pencil,
   Sparkles,
@@ -65,6 +66,12 @@ export default function Home() {
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 Tạo bộ câu hỏi
+              </Link>
+              <Link
+                href="/flashcards"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                <Layers /> Thẻ ghi nhớ
               </Link>
             </div>
             <nav

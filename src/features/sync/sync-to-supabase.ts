@@ -1,9 +1,11 @@
+import { deckSyncMessage } from "./flashcards";
 import { supabase } from "@/lib/supabase/client";
 import { db } from "@/features/storage/db";
 import type { QuestionSet } from "@/types/question";
 import type { QuestionProgress, QuizSession } from "@/types/quiz";
 
 export type SyncResult = {
+  flashcards: string;
   questionSets: number;
   sessions: number;
   progress: number;
@@ -65,6 +67,7 @@ export async function syncToSupabase(): Promise<SyncResult> {
     if (error) throw error;
   }
   return {
+    flashcards: await deckSyncMessage("push", auth.user.id),
     questionSets: questionSets.length,
     sessions: sessions.length,
     progress: progress.length,
@@ -149,6 +152,7 @@ export async function pullFromSupabase(): Promise<SyncResult> {
     progressCount += 1;
   }
   return {
+    flashcards: await deckSyncMessage("pull", auth.user.id),
     questionSets: setsCount,
     sessions: sessionsCount,
     progress: progressCount,

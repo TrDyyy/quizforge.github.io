@@ -1,3 +1,4 @@
+import { FlashIdentity } from "@/components/flashcards/identity";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Geist } from "next/font/google";
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <FlashIdentity>{children}</FlashIdentity>
+      </body>
     </html>
   );
 }
