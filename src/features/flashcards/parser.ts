@@ -9,6 +9,7 @@ export type Card = {
 };
 export type Chapter = { id: string; title: string };
 export type Deck = {
+  publication?: string;
   cloudBase?: string;
   changeId?: string;
   deleted?: boolean;

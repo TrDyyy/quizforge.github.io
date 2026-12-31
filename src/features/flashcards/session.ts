@@ -3,6 +3,7 @@ import type { Deck } from "./parser";
 export type Mode = "study" | "recall";
 const schema = z.object({
   version: z.literal(1),
+  publication: z.uuid().optional(),
   revision: z.number().int().default(0),
   ratings: z.record(z.string(), z.enum(["known", "again"])).default({}),
   owner: z.string(),
@@ -45,6 +46,7 @@ export function createSession(
     }
   return {
     version: 1,
+    publication: deck.publication,
     revision: deck.revision ?? 0,
     ratings: {},
     owner: deck.ownerKey,
@@ -73,6 +75,7 @@ export function restore(raw: string, deck: Deck, mode: Mode) {
       (e.state === "revealed" && !e.text.trim()),
   );
   if (
+    s.publication !== deck.publication ||
     s.revision !== (deck.revision ?? 0) ||
     Object.keys(s.ratings).some(
       (id) => mode !== "study" || !s.flipped.includes(id),
