@@ -31,7 +31,10 @@ export function DeckEditor({ deck }: { deck: Deck }) {
       !confirm(
         "Xóa bộ “" +
           deck.title +
-          "” cùng mọi thẻ, đánh dấu và phiên học? Không thể hoàn tác.",
+          "” cùng mọi thẻ, đánh dấu và phiên học? Không thể hoàn tác." +
+          (deck.ownerKey === "guest"
+            ? ""
+            : " Thao tác xóa sẽ áp dụng cho các thiết bị khác khi đồng bộ."),
       )
     )
       return;

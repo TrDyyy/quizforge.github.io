@@ -1,4 +1,5 @@
 "use client";
+import { deckSyncMessage } from "@/features/sync/flashcards";
 import { liveQuery } from "dexie";
 import { DeckEditor } from "./editor";
 import Link from "next/link";
@@ -106,10 +107,20 @@ function Library({
             Nhập bộ thẻ
           </Link>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Thư viện {owner === "guest" ? "khách" : "của tài khoản này"} chỉ lưu
-          trên trình duyệt này. Xóa dữ liệu trình duyệt sẽ xóa bộ thẻ.
-        </p>
+        {owner === "guest" ? (
+          <p className="text-sm text-muted-foreground">
+            Bộ thẻ khách chỉ lưu trên trình duyệt này.{" "}
+            <Link
+              className="font-medium text-primary underline"
+              href="/profile"
+            >
+              Đăng nhập
+            </Link>{" "}
+            trước khi nhập bộ thẻ cần đồng bộ.
+          </p>
+        ) : (
+          <CloudSync owner={owner} />
+        )}
         {!decks.length && (
           <div className={panel + " py-14 text-center"}>
             <Layers className="mx-auto mb-4 size-12 text-primary" />
@@ -351,5 +362,41 @@ function DeckView({ deck, page }: { deck: Deck; page: "deck" | Mode }) {
         </>
       )}
     </>
+  );
+}
+
+function CloudSync({ owner }: { owner: string }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  return (
+    <section className="space-y-3 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+      <div className={row + " justify-between"}>
+        <p className="text-sm font-medium">Thư viện riêng của tài khoản</p>
+        <button
+          className={outline}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setMessage("");
+            try {
+              setMessage(await deckSyncMessage("both", owner));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? "Đang đồng bộ…" : "Đồng bộ thẻ"}
+        </button>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Nhận và gửi bộ thẻ, dấu sao và thao tác xóa. Bài tự viết chỉ nằm trong
+        tab. Bấm đồng bộ trên từng thiết bị sau khi thay đổi.
+      </p>
+      {message && (
+        <p role="status" className="text-sm font-medium">
+          {message}
+        </p>
+      )}
+    </section>
   );
 }
