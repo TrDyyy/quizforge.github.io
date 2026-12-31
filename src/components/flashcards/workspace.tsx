@@ -1,5 +1,9 @@
 "use client";
 import { deckSyncMessage } from "@/features/sync/flashcards";
+import { Community } from "./community";
+import { fetchPublished } from "@/features/sync/public-flashcards";
+import { publicPrefix } from "@/features/sync/public-content";
+import { withPersonalStars } from "@/features/storage/repositories/deck.repository";
 import { liveQuery } from "dexie";
 import { DeckEditor } from "./editor";
 import Link from "next/link";
@@ -81,14 +85,39 @@ function Library({
   const [decks, setDecks] = useState<Deck[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const sub = liveQuery(async (): Promise<(Deck | undefined)[]> =>
-      page === "library" ? listDecks(owner) : [await getDeck(owner, id)],
-    ).subscribe({
-      next: (result) => setDecks(result.filter((d): d is Deck => !!d)),
-      error: () => setFailed(true),
+    let active = true;
+    let sub: { unsubscribe: () => void } | undefined;
+    async function load() {
+      const shared = page !== "library" && id.startsWith(publicPrefix);
+      const published = shared ? await fetchPublished(id, owner) : undefined;
+      if (!active) return;
+      sub = liveQuery(async (): Promise<(Deck | undefined)[]> => {
+        if (page === "library") return listDecks(owner);
+        if (shared)
+          return [published ? await withPersonalStars(published) : undefined];
+        return [await getDeck(owner, id)];
+      }).subscribe({
+        next: (result) => setDecks(result.filter((d): d is Deck => !!d)),
+        error: () => setFailed(true),
+      });
+    }
+    load().catch(() => {
+      if (active) setFailed(true);
     });
-    return () => sub.unsubscribe();
+    return () => {
+      active = false;
+      sub?.unsubscribe();
+    };
   }, [owner, id, page]);
+  if (failed && id.startsWith(publicPrefix))
+    return (
+      <p role="alert">
+        Không tải được bộ thẻ công khai. Kiểm tra kết nối rồi thử lại.{" "}
+        <Link className={outline} href="/flashcards">
+          Về danh sách
+        </Link>
+      </p>
+    );
   if (failed)
     return (
       <p role="alert">
@@ -121,6 +150,8 @@ function Library({
         ) : (
           <CloudSync owner={owner} />
         )}
+        <Community />
+        <h2 className="text-xl font-bold">Bộ thẻ của tôi</h2>
         {!decks.length && (
           <div className={panel + " py-14 text-center"}>
             <Layers className="mx-auto mb-4 size-12 text-primary" />
@@ -256,7 +287,14 @@ function DeckView({ deck, page }: { deck: Deck; page: "deck" | Mode }) {
       ) : (
         <>
           <h1 className={heading}>{deck.title}</h1>
-          {page === "deck" && <DeckEditor key={deck.title} deck={deck} />}
+          {deck.publication && (
+            <p className="text-sm text-muted-foreground">
+              Bộ thẻ cộng đồng · Dấu sao của bạn chỉ lưu trên trình duyệt này.
+            </p>
+          )}
+          {page === "deck" && !deck.publication && (
+            <DeckEditor key={deck.title} deck={deck} />
+          )}
           {page !== "deck" && (
             <p>
               {saved[page].invalid
