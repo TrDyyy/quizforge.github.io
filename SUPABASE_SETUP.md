@@ -46,3 +46,11 @@ Magic Link remains available as a fallback. To enable the Google button:
    - `https://your-name.github.io/quizforge/profile/`
 
 The Google Client Secret belongs only in the Supabase provider configuration. Do not add it to `.env.local`, GitHub Actions, or client-side code.
+
+## Private flashcards
+
+For an existing project, run [the Flashcards migration](supabase/migrations/202612310001_flashcard_decks.sql) in the Supabase SQL Editor. New projects already get this table from schema.sql. Use the existing publishable key in the browser.
+
+Sign in before importing. In /flashcards, **Đồng bộ thẻ** pulls remote changes and then pushes local changes for this account. Use it on each device. The profile buttons also include decks in their respective upload and download operations. Changes include stars and deletions. Quiz data, guest decks and typed answers are excluded from the flashcard operation.
+
+When two devices change one deck, a stale upload is rejected. On pull, the cloud version keeps the original ID. Unsynced local content becomes a separate copy named “(bản trên máy)”. A conflicting local deletion yields to a newer remote edit. Review the copies before deleting any of them.
